@@ -12,6 +12,7 @@ import { CustomLogger } from './logger/custom-logger.service';
 import { SuccessResponseInterceptor } from './interceptors/success-response.interceptor';
 import { name, description, version } from 'package.json';
 import { useRequestLogging } from './middlewares/request-logger.middleware';
+import multipart from '@fastify/multipart';
 
 const logger = new CustomLogger('Main');
 
@@ -21,6 +22,13 @@ async function bootstrap() {
     new FastifyAdapter({ bodyLimit: K.MAX_JSON_REQUEST_SIZE }),
     { rawBody: true },
   );
+  await app.register(multipart, {
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10 MB
+      files: 5,
+    },
+  });
+
   useRequestLogging(app);
   app.useLogger(logger);
   app.useGlobalInterceptors(new SuccessResponseInterceptor());
