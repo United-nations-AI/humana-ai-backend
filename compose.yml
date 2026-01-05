@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: humana-ai-backend
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PORT: ${PORT}
+      LOG_LEVEL: ${LOG_LEVEL}
+      PRETTY_PRINT_LOG: ${PRETTY_PRINT_LOG}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED}
+      WEB_ORIGIN: ${WEB_ORIGIN}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    env_file:
+      - .env
+    ports:
+      - '${PORT:-4000}:4000'
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://localhost:${PORT:-4000}/api/status',
+        ]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    networks:
+      - humana-ai-network
+
+networks:
+  humana-ai-network:
+    driver: bridge
