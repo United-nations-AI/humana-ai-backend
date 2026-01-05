@@ -12,9 +12,9 @@ export class ChatController {
 
   @Post()
   @ApiOperation({ summary: 'Send a message to the chat service' })
-  @ApiBody({type: ChatRequestDto})
+  @ApiBody({ type: ChatRequestDto })
   @ApiResponse({ status: 201, description: 'Message sent successfully' })
-  async handleChat(@Body() body: ChatRequestDto): Promise<void> {
-    await this.chatService.handleChatMessage(body);
+  async handleChat(@Body() body: ChatRequestDto) {
+    return this.chatService.handleChatMessage(body);
   }
 }

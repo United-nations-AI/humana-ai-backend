@@ -1,10 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-enum MessageRole {
-  USER = 'user',
-  ASSISTANT = 'assistant',
-  SYSTEM = 'system',
-}
+export type MessageRole = 'user' | 'assistant' | 'system';
 
 export const languageMap: Record<string, string> = {
   en: 'English',
@@ -18,30 +14,20 @@ export const languageMap: Record<string, string> = {
   sw: 'Swahili',
 };
 
-class MessageDto {
-  @ApiProperty({
-    description: 'Role of the message sender',
-    example: MessageRole.USER,
-  })
+export class ChatMessageDto {
+  @ApiProperty({ example: 'user' })
   role: MessageRole;
 
-  @ApiProperty({
-    description: 'Content of the message',
-    example: 'Tell me about UN',
-  })
+  @ApiProperty({ example: 'Hello' })
   content: string;
-
-  @ApiProperty({
-    description: 'Language of the message',
-    example: languageMap.en,
-    enum: Object.keys(languageMap),
-  })
-  language: string;
 }
 
 export class ChatRequestDto {
-  @ApiProperty({ type: MessageDto, description: 'Chat message' })
-  message: MessageDto;
+  @ApiProperty({ type: [ChatMessageDto] })
+  message: ChatMessageDto[];
+
+  @ApiProperty({ required: false })
+  language?: string;
 }
 
 export class ChatResponseDto {
